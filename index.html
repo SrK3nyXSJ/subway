@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subway Builder Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fee7; /* Um verde claro e apetitoso */
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .option-item {
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .option-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        .option-item.selected {
+            background-color: #16a34a; /* Um verde mais escuro para destaque */
+            color: white;
+            border-color: #14532d;
+        }
+        .message-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+        }
+        .image-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid #e5e7eb;
+        }
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .live-preview-box {
+            background-color: #fff7ed;
+        }
+        .custom-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="container bg-white p-8 rounded-3xl custom-shadow border border-gray-200 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Coluna da Esquerda: Passos e Opções -->
+        <div class="lg:col-span-2">
+            <h1 class="text-4xl font-bold text-center text-green-700 mb-2">Bem-vindo(a) ao Subway</h1>
+            <p class="text-center text-gray-600 mb-8">Monte seu lanche personalizado</p>
+            <div id="builder-steps" class="space-y-8">
+                <!-- Passo 0: Combos Existentes -->
+                <div id="step-combos">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Escolha um combo existente</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="option-item flex flex-col items-center p-4 rounded-xl border-2 border-gray-300 font-medium bg-white" data-option="Combo Clássico" onclick="selectCombo('Combo Clássico', this)">
+                            <div class="image-placeholder bg-lime-100"><img src="https://placehold.co/100x100/d7f1c1/345229?text=Combo+Clássico" alt="Combo Clássico"></div>
+                            <span class="mt-2 text-center font-bold">Combo Clássico</span>
+                            <span class="text-xs text-gray-500 mt-1 text-center">Pão, carne, alface, maionese e refrigerante.</span>
+                        </div>
+                        <div class="option-item flex flex-col items-center p-4 rounded-xl border-2 border-gray-300 font-medium bg-white" data-option="Combo Vegetariano" onclick="selectCombo('Combo Vegetariano', this)">
+                            <div class="image-placeholder bg-lime-100"><img src="https://placehold.co/100x100/a5cc5a/FFF?text=Combo+Vegetariano" alt="Combo Vegetariano"></div>
+                            <span class="mt-2 text-center font-bold">Combo Vegetariano</span>
+                            <span class="text-xs text-gray-500 mt-1 text-center">Pão, hambúrguer de soja, tomate, pepino, maionese e suco.</span>
+                        </div>
+                        <div class="option-item flex flex-col items-center p-4 rounded-xl border-2 border-gray-300 font-medium bg-white" data-option="Combo Deluxe" onclick="selectCombo('Combo Deluxe', this)">
+                            <div class="image-placeholder bg-lime-100"><img src="https://placehold.co/100x100/966F33/FFF?text=Combo+Deluxe" alt="Combo Deluxe"></div>
+                            <span class="mt-2 text-center font-bold">Combo Deluxe</span>
+                            <span class="text-xs text-gray-500 mt-1 text-center">Pão de 3 queijos, frango, todos os vegetais, molho especial e cookie.</span>
+                        </div>
+                    </div>
+                    <button class="mt-4 w-full p-3 rounded-xl bg-green-500 text-white font-bold hover:bg-green-600 transition" onclick="showStep('step-start')">Ou monte o seu do zero!</button>
+                </div>
+
+                <!-- Passo 1: Seleção Vegetariana/Normal -->
+                <div id="step-start" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Você é vegetariano(a)?</h2>
+                    <div class="flex gap-4">
+                        <button class="option-item w-full p-4 rounded-xl border-2 border-green-500 text-green-700 font-medium hover:bg-green-50" onclick="selectVegetarian(true)">Sim</button>
+                        <button class="option-item w-full p-4 rounded-xl border-2 border-green-500 text-green-700 font-medium hover:bg-green-50" onclick="selectVegetarian(false)">Não</button>
+                    </div>
+                    <button class="mt-4 w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-combos')">Voltar</button>
+                </div>
+
+                <!-- Passo 2: Seleção de Pão -->
+                <div id="step-bread" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Escolha o seu pão</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Opções de pão serão injetadas aqui -->
+                    </div>
+                    <button class="mt-4 w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-start')">Voltar</button>
+                </div>
+                
+                <!-- Passo 3: Seleção de Proteína -->
+                <div id="step-protein" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Escolha sua proteína</h2>
+                    <div id="protein-options" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Opções de proteína serão injetadas aqui via JS -->
+                    </div>
+                    <button class="mt-4 w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-bread')">Voltar</button>
+                </div>
+
+                <!-- Passo 4: Seleção de Salada -->
+                <div id="step-salad" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Escolha sua salada</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Opções de salada serão injetadas aqui via JS -->
+                    </div>
+                    <button class="mt-4 w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-protein')">Voltar</button>
+                </div>
+                
+                <!-- Passo 5: Seleção de Molho -->
+                <div id="step-sauce" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Escolha seu molho</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Opções de molho serão injetadas aqui via JS -->
+                    </div>
+                    <div class="mt-4 flex gap-4">
+                        <button class="w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-salad')">Voltar</button>
+                        <button class="w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="skipStep('sauce')">Pular Etapa</button>
+                    </div>
+                </div>
+
+                <!-- Passo 6: Seleção de Acompanhamento -->
+                <div id="step-sides" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Escolha seu acompanhamento</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Opções de acompanhamento serão injetadas aqui via JS -->
+                    </div>
+                    <div class="mt-4 flex gap-4">
+                        <button class="w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-sauce')">Voltar</button>
+                        <button class="w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="skipStep('sides')">Pular Etapa</button>
+                    </div>
+                </div>
+                
+                <!-- Passo 7: Seleção de Bebida -->
+                <div id="step-drinks" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Escolha sua bebida</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Opções de bebida serão injetadas aqui via JS -->
+                    </div>
+                    <div class="mt-4 flex gap-4">
+                        <button class="w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-sides')">Voltar</button>
+                        <button class="w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="skipStep('drinks')">Pular Etapa</button>
+                    </div>
+                </div>
+
+                <!-- Passo 8: Seleção de Sobremesa -->
+                <div id="step-dessert" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Escolha sua sobremesa</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Opções de sobremesa serão injetadas aqui via JS -->
+                    </div>
+                    <div class="mt-4 flex gap-4">
+                        <button class="w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-drinks')">Voltar</button>
+                        <button class="w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="skipStep('dessert')">Pular Etapa</button>
+                    </div>
+                </div>
+
+                <!-- Passo 9: Finalização -->
+                <div id="step-final" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Pronto para finalizar?</h2>
+                    <div class="flex gap-4">
+                        <button class="w-full p-4 rounded-xl bg-green-600 text-white font-bold hover:bg-green-700 transition" onclick="finalizeOrder()">Finalizar Pedido</button>
+                        <button class="w-full p-4 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-600 transition" onclick="finalizeAndRestart()">Adicionar Outro Lanche</button>
+                    </div>
+                    <button class="mt-4 w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="goBack('step-dessert')">Voltar</button>
+                </div>
+                
+                <!-- Seção de Avaliações -->
+                <div id="step-reviews" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-4 text-gray-800">Avaliações dos Clientes</h2>
+                    <div id="reviews-list" class="space-y-4"></div>
+                    <form id="review-form" class="mt-6 p-4 rounded-xl bg-gray-100 border border-gray-200">
+                        <h3 class="font-bold mb-2">Deixe sua avaliação:</h3>
+                        <textarea id="review-text" class="w-full p-2 rounded-lg border border-gray-300 focus:outline-none focus:border-green-500" rows="3" placeholder="Escreva aqui sua avaliação..."></textarea>
+                        <button type="submit" class="mt-2 w-full p-3 rounded-xl bg-green-600 text-white font-bold hover:bg-green-700 transition">Enviar Avaliação</button>
+                    </form>
+                    <button class="mt-4 w-full p-3 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition" onclick="showStep('step-combos')">Voltar ao Início</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Coluna da Direita: Live Preview e Pedidos Finalizados -->
+        <div class="lg:col-span-1 p-6 live-preview-box rounded-2xl custom-shadow border border-gray-200">
+            <div id="live-preview">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Seu Pedido</h2>
+                <div id="live-preview-content" class="space-y-4">
+                    <p class="text-center text-gray-500 italic">Comece a montar seu lanche para ver o resumo aqui.</p>
+                </div>
+            </div>
+            
+            <div id="finalized-orders-section" class="mt-8 pt-6 border-t border-gray-200 hidden">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Pedidos Finalizados</h2>
+                <ul id="finalized-orders-list" class="space-y-4"></ul>
+            </div>
+            
+            <button class="mt-6 w-full p-3 rounded-xl bg-yellow-500 text-white font-bold hover:bg-yellow-600 transition" onclick="showStep('step-reviews')">Ver Avaliações</button>
+            <button class="mt-2 w-full p-3 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-600 transition" onclick="restartAll()">Reiniciar Tudo</button>
+        </div>
+
+        <!-- Caixa de Mensagem (em vez de alert) -->
+        <div id="message-box" class="message-box p-6 rounded-xl bg-gray-800 text-white text-center shadow-lg">
+            <p id="message-text"></p>
+        </div>
+    </div>
+
+    <script>
+        // --- Dados do Menu (Mais de 7 opções por categoria) ---
+        const menuData = {
+            bread: [
+                { name: 'Pão de Gergelim', image: 'https://placehold.co/100x100/A5CC5A/FFF?text=Pão+Gergelim' },
+                { name: 'Pão Italiano Branco', image: 'https://placehold.co/100x100/a5cc5a/FFF?text=Pão+Italiano' },
+                { name: 'Pão 3 Queijos', image: 'https://placehold.co/100x100/F4D03F/FFF?text=Pão+3+Queijos' },
+                { name: 'Pão Integral', image: 'https://placehold.co/100x100/7d4e24/FFF?text=Pão+Integral' },
+                { name: 'Pão com Orégano', image: 'https://placehold.co/100x100/A5CC5A/FFF?text=Pão+Orégano' },
+                { name: 'Pão de Cebola', image: 'https://placehold.co/100x100/F0E68C/FFF?text=Pão+Cebola' },
+                { name: 'Pão Artesanal', image: 'https://placehold.co/100x100/d4a373/FFF?text=Pão+Artesanal' }
+            ],
+            vegetarianProteins: [
+                { name: 'Hambúrguer de Soja', image: 'https://placehold.co/100x100/6E8C2F/FFF?text=Proteína+Soja' },
+                { name: 'Hambúrguer de Tofu', image: 'https://placehold.co/100x100/8B4513/FFF?text=Proteína+Tofu' },
+                { name: 'Hambúrguer de Batata', image: 'https://placehold.co/100x100/B8860B/FFF?text=Proteína+Batata' },
+                { name: 'Legumes Grelhados', image: 'https://placehold.co/100x100/40964A/FFF?text=Legumes' },
+                { name: 'Falafel', image: 'https://placehold.co/100x100/F4A460/FFF?text=Falafel' },
+                { name: 'Cogumelos', image: 'https://placehold.co/100x100/8B4513/FFF?text=Cogumelos' },
+                { name: 'Ovo de Codorna', image: 'https://placehold.co/100x100/F5DEB3/FFF?text=Ovo' }
+            ],
+            nonVegetarianProteins: [
+                { name: 'Carne e Queijo', image: 'https://placehold.co/100x100/8A3324/FFF?text=Carne' },
+                { name: 'Frango Empanado', image: 'https://placehold.co/100x100/C19A6B/FFF?text=Frango' },
+                { name: 'Atum', image: 'https://placehold.co/100x100/5F9EA0/FFF?text=Atum' },
+                { name: 'Salame', image: 'https://placehold.co/100x100/A0522D/FFF?text=Salame' },
+                { name: 'Presunto', image: 'https://placehold.co/100x100/E9967A/FFF?text=Presunto' },
+                { name: 'Rosbife', image: 'https://placehold.co/100x100/800000/FFF?text=Rosbife' },
+                { name: 'Bacon', image: 'https://placehold.co/100x100/b46f23/FFF?text=Bacon' }
+            ],
+            salad: [
+                { name: 'Alface', image: 'https://placehold.co/100x100/5E9635/FFF?text=Alface' },
+                { name: 'Tomate', image: 'https://placehold.co/100x100/E34A4A/FFF?text=Tomate' },
+                { name: 'Pepino', image: 'https://placehold.co/100x100/40964A/FFF?text=Pepino' },
+                { name: 'Cebola Roxa', image: 'https://placehold.co/100x100/800080/FFF?text=Cebola' },
+                { name: 'Pimentão', image: 'https://placehold.co/100x100/006400/FFF?text=Pimentão' },
+                { name: 'Azeitona', image: 'https://placehold.co/100x100/000000/FFF?text=Azeitona' },
+                { name: 'Rúcula', image: 'https://placehold.co/100x100/808000/FFF?text=Rúcula' }
+            ],
+            sauce: [
+                { name: 'Maionese Temperada', image: 'https://placehold.co/100x100/F0E68C/FFF?text=Maionese' },
+                { name: 'Parmesão e Orégano', image: 'https://placehold.co/100x100/F4D03F/FFF?text=Parmesão' },
+                { name: 'Chipotle', image: 'https://placehold.co/100x100/B22222/FFF?text=Chipotle' },
+                { name: 'Mostarda e Mel', image: 'https://placehold.co/100x100/FFD700/FFF?text=Mostarda' },
+                { name: 'Barbecue', image: 'https://placehold.co/100x100/8B4513/FFF?text=Barbecue' },
+                { name: 'Sweet Onion', image: 'https://placehold.co/100x100/d7f1c1/345229?text=Sweet+Onion' },
+                { name: 'Molho da Casa', image: 'https://placehold.co/100x100/D3D3D3/FFF?text=Molho' }
+            ],
+            sides: [
+                { name: 'Batata Frita', image: 'https://placehold.co/100x100/F3D060/FFF?text=Batata+Frita' },
+                { name: 'Salada Extra', image: 'https://placehold.co/100x100/5E9635/FFF?text=Salada' },
+                { name: 'Onion Rings', image: 'https://placehold.co/100x100/F3D060/FFF?text=Onion+Rings' },
+                { name: 'Nachos', image: 'https://placehold.co/100x100/d4a373/FFF?text=Nachos' },
+                { name: 'Torta de Frango', image: 'https://placehold.co/100x100/F0E68C/FFF?text=Torta' },
+                { name: 'Cookie de Chocolate', image: 'https://placehold.co/100x100/654321/FFF?text=Cookie' },
+                { name: 'Pão de Alho', image: 'https://placehold.co/100x100/A5CC5A/FFF?text=Pão+de+Alho' }
+            ],
+            drinks: [
+                { name: 'Coca-Cola', image: 'https://placehold.co/100x100/B22222/FFF?text=Coca-Cola' },
+                { name: 'Guaraná', image: 'https://placehold.co/100x100/FFD700/FFF?text=Guaraná' },
+                { name: 'Suco de Laranja', image: 'https://placehold.co/100x100/F39C12/FFF?text=Suco+Laranja' },
+                { name: 'Suco de Uva', image: 'https://placehold.co/100x100/512E5F/FFF?text=Suco+Uva' },
+                { name: 'Água', image: 'https://placehold.co/100x100/a8c6f1/FFF?text=Água' },
+                { name: 'Chá Gelado de Pêssego', image: 'https://placehold.co/100x100/F4A460/FFF?text=Chá+Pêssego' },
+                { name: 'Sprite', image: 'https://placehold.co/100x100/a8c6f1/FFF?text=Sprite' }
+            ],
+            dessert: [
+                { name: 'Cookie de Chocolate Branco', image: 'https://placehold.co/100x100/f5f5dc/FFF?text=Cookie' },
+                { name: 'Brownie', image: 'https://placehold.co/100x100/40220A/FFF?text=Brownie' },
+                { name: 'Mousse de Limão', image: 'https://placehold.co/100x100/DFFF00/FFF?text=Mousse+Limão' },
+                { name: 'Cheesecake', image: 'https://placehold.co/100x100/f0f8ff/FFF?text=Cheesecake' },
+                { name: 'Milkshake de Chocolate', image: 'https://placehold.co/100x100/40220A/FFF?text=Milkshake' },
+                { name: 'Sorvete de Baunilha', image: 'https://placehold.co/100x100/f3f3f3/FFF?text=Sorvete' },
+                { name: 'Petit Gateau', image: 'https://placehold.co/100x100/8B4513/FFF?text=Petit+Gateau' }
+            ],
+        };
+        
+        // --- Estado Global e Variáveis ---
+        const order = {
+            isVegetarian: null,
+            bread: null,
+            protein: null,
+            salad: null,
+            sauce: null,
+            sides: null,
+            drinks: null,
+            dessert: null
+        };
+        const finalizedOrders = [];
+        const reviews = [
+            { id: 1, text: 'O lanche ficou incrível, adorei a personalização!' },
+            { id: 2, text: 'Muito fácil de usar. O hambúrguer de soja é delicioso.' },
+            { id: 3, text: 'Amei o molho Chipotle! O melhor que já comi.' }
+        ];
+        
+        // Mapeamento de passos e opções
+        const steps = ['step-combos', 'step-start', 'step-bread', 'step-protein', 'step-salad', 'step-sauce', 'step-sides', 'step-drinks', 'step-dessert', 'step-final', 'step-reviews'];
+        
+        // --- Funções de UI e Lógica ---
+        
+        // Função para mostrar uma mensagem temporária
+        function showMessage(text) {
+            const messageBox = document.getElementById('message-box');
+            const messageText = document.getElementById('message-text');
+            messageText.textContent = text;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+
+        // Função para gerar HTML dinamicamente para as opções
+        function generateOptionsHtml(categoryName) {
+            const options = menuData[categoryName];
+            const container = document.querySelector(`#step-${categoryName} .grid`);
+            if (!container) return; // Garante que o container existe
+            container.innerHTML = ''; // Limpa as opções existentes
+            options.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'option-item flex flex-col items-center p-4 rounded-xl border-2 border-gray-300 font-medium bg-white';
+                div.dataset.option = item.name;
+                div.onclick = () => selectOption(categoryName, div);
+                
+                div.innerHTML = `
+                    <div class="image-placeholder bg-lime-100"><img src="${item.image}" alt="${item.name}"></div>
+                    <span class="mt-2 text-center font-bold">${item.name}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Função para renderizar a pré-visualização ao vivo
+        function renderLivePreview() {
+            const previewContent = document.getElementById('live-preview-content');
+            let html = '';
+            
+            // Mapeamento de nomes de chaves para nomes de exibição
+            const displayNames = {
+                bread: 'Pão', protein: 'Proteína', salad: 'Salada', sauce: 'Molho',
+                sides: 'Acompanhamento', drinks: 'Bebida', dessert: 'Sobremesa'
+            };
+
+            for (const key in order) {
+                if (order[key] && key !== 'isVegetarian') {
+                    html += `
+                        <div class="flex justify-between items-center bg-green-50 p-3 rounded-xl border border-green-200">
+                            <span class="font-bold">${displayNames[key]}:</span>
+                            <span>${order[key]}</span>
+                            <button class="text-xs text-red-500 font-medium hover:text-red-700 transition" onclick="removeItem('${key}')">Remover</button>
+                        </div>
+                    `;
+                }
+            }
+
+            if (html === '') {
+                html = '<p class="text-center text-gray-500 italic">Comece a montar seu lanche para ver o resumo aqui.</p>';
+            }
+            previewContent.innerHTML = html;
+        }
+
+        // Função para remover um item do pedido
+        function removeItem(type) {
+            order[type] = null;
+            renderLivePreview();
+        }
+
+        // Função para selecionar um combo pré-existente
+        function selectCombo(comboName, element) {
+            showMessage(`Combo "${comboName}" selecionado!`);
+            // Lógica para preencher o pedido com base no combo
+            if (comboName === 'Combo Clássico') {
+                order.isVegetarian = false;
+                order.bread = 'Pão Italiano Branco';
+                order.protein = 'Carne e Queijo';
+                order.salad = 'Alface';
+                order.sauce = 'Maionese Temperada';
+                order.sides = 'Batata Frita';
+                order.drinks = 'Coca-Cola';
+                order.dessert = 'Nenhum';
+            } else if (comboName === 'Combo Vegetariano') {
+                order.isVegetarian = true;
+                order.bread = 'Pão Integral';
+                order.protein = 'Hambúrguer de Soja';
+                order.salad = 'Tomate';
+                order.sauce = 'Sweet Onion';
+                order.sides = 'Salada Extra';
+                order.drinks = 'Suco de Laranja';
+                order.dessert = 'Nenhum';
+            } else if (comboName === 'Combo Deluxe') {
+                order.isVegetarian = false;
+                order.bread = 'Pão 3 Queijos';
+                order.protein = 'Frango Empanado';
+                order.salad = 'Rúcula';
+                order.sauce = 'Molho da Casa';
+                order.sides = 'Torta de Frango';
+                order.drinks = 'Chá Gelado de Pêssego';
+                order.dessert = 'Brownie';
+            }
+            renderLivePreview();
+            showStep('step-final');
+        }
+
+        // Função para alternar a visibilidade dos passos
+        function showStep(stepId) {
+            steps.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.classList.add('hidden');
+                }
+            });
+            const selectedElement = document.getElementById(stepId);
+            if (selectedElement) {
+                selectedElement.classList.remove('hidden');
+            }
+        }
+
+        function selectVegetarian(isVeg) {
+            order.isVegetarian = isVeg;
+            generateOptionsHtml('bread');
+            showStep('step-bread');
+        }
+
+        function selectOption(type, element) {
+            const option = element.dataset.option;
+            order[type] = option;
+            updateButtons(element.closest('.grid'));
+            element.classList.add('selected', 'bg-green-700', 'text-white', 'border-green-800');
+            element.classList.remove('border-gray-300');
+            renderLivePreview();
+            
+            // Avança para o próximo passo
+            if (type === 'bread') {
+                showProteinOptions();
+            } else if (type === 'protein') {
+                generateOptionsHtml('salad');
+                showStep('step-salad');
+            } else if (type === 'salad') {
+                generateOptionsHtml('sauce');
+                showStep('step-sauce');
+            } else if (type === 'sauce') {
+                generateOptionsHtml('sides');
+                showStep('step-sides');
+            } else if (type === 'sides') {
+                generateOptionsHtml('drinks');
+                showStep('step-drinks');
+            } else if (type === 'drinks') {
+                generateOptionsHtml('dessert');
+                showStep('step-dessert');
+            } else if (type === 'dessert') {
+                showStep('step-final');
+            }
+        }
+
+        function updateButtons(container) {
+            if (container) {
+                container.querySelectorAll('.option-item').forEach(btn => {
+                    btn.classList.remove('selected', 'bg-green-700', 'text-white', 'border-green-800');
+                    btn.classList.add('border-gray-300');
+                });
+            }
+        }
+
+        function skipStep(type) {
+            order[type] = 'Nenhum'; // Define a opção como 'Nenhum'
+            renderLivePreview();
+            // Avança para o próximo passo
+            if (type === 'sauce') {
+                generateOptionsHtml('sides');
+                showStep('step-sides');
+            } else if (type === 'sides') {
+                generateOptionsHtml('drinks');
+                showStep('step-drinks');
+            } else if (type === 'drinks') {
+                generateOptionsHtml('dessert');
+                showStep('step-dessert');
+            } else if (type === 'dessert') {
+                showStep('step-final');
+            }
+        }
+
+        function goBack(stepId) {
+            showStep(stepId);
+        }
+
+        function showProteinOptions() {
+            const proteins = order.isVegetarian ? menuData.vegetarianProteins : menuData.nonVegetarianProteins;
+            const proteinOptionsContainer = document.getElementById('protein-options');
+            proteinOptionsContainer.innerHTML = '';
+            proteins.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'option-item flex flex-col items-center p-4 rounded-xl border-2 border-gray-300 font-medium bg-white';
+                div.dataset.option = item.name;
+                div.onclick = () => selectOption('protein', div);
+                
+                div.innerHTML = `
+                    <div class="image-placeholder bg-lime-100"><img src="${item.image}" alt="${item.name}"></div>
+                    <span class="mt-2 text-center font-bold">${item.name}</span>
+                `;
+                proteinOptionsContainer.appendChild(div);
+            });
+            showStep('step-protein');
+        }
+
+        function finalizeAndRestart() {
+            finalizedOrders.push({...order});
+            updateFinalizedOrdersList();
+            restartOrder();
+            showMessage('Pedido adicionado! Monte o próximo lanche.');
+        }
+
+        function finalizeOrder() {
+            finalizedOrders.push({...order});
+            updateFinalizedOrdersList();
+            showMessage('Pedido finalizado! Obrigado pela preferência.');
+            showStep('step-reviews');
+            document.getElementById('finalized-orders-section').classList.remove('hidden');
+        }
+
+        function restartOrder() {
+            for (const key in order) {
+                order[key] = null;
+            }
+            document.querySelectorAll('.option-item').forEach(btn => {
+                btn.classList.remove('selected', 'bg-green-700', 'text-white', 'border-green-800');
+                btn.classList.add('border-gray-300');
+            });
+            renderLivePreview();
+            showStep('step-combos');
+        }
+
+        function restartAll() {
+            finalizedOrders.length = 0;
+            updateFinalizedOrdersList();
+            document.getElementById('finalized-orders-section').classList.add('hidden');
+            restartOrder();
+        }
+
+        function updateFinalizedOrdersList() {
+            const list = document.getElementById('finalized-orders-list');
+            list.innerHTML = '';
+            finalizedOrders.forEach((order, index) => {
+                let parts = [];
+                if (order.isVegetarian !== null) parts.push(`Vegetariano: ${order.isVegetarian ? 'Sim' : 'Não'}`);
+                if (order.bread) parts.push(`Pão: ${order.bread}`);
+                if (order.protein) parts.push(`Proteína: ${order.protein}`);
+                if (order.salad) parts.push(`Salada: ${order.salad}`);
+                if (order.sauce) parts.push(`Molho: ${order.sauce}`);
+                if (order.sides) parts.push(`Acompanhamento: ${order.sides}`);
+                if (order.drinks) parts.push(`Bebida: ${order.drinks}`);
+                if (order.dessert) parts.push(`Sobremesa: ${order.dessert}`);
+
+                const li = document.createElement('li');
+                li.className = 'p-4 bg-gray-50 rounded-lg border border-gray-200';
+                li.innerHTML = `<h3 class="font-semibold text-sm">Pedido #${index + 1}</h3><p class="text-sm text-gray-600">${parts.join(' | ')}</p>`;
+                list.appendChild(li);
+            });
+        }
+        
+        // --- Lógica de Avaliações ---
+        function renderReviews() {
+            const reviewsList = document.getElementById('reviews-list');
+            reviewsList.innerHTML = '';
+            if (reviews.length === 0) {
+                reviewsList.innerHTML = '<p class="text-center text-gray-500 italic">Nenhuma avaliação ainda.</p>';
+            }
+            reviews.forEach(review => {
+                const div = document.createElement('div');
+                div.className = 'p-4 bg-white rounded-lg border border-gray-200 shadow-sm';
+                div.textContent = review.text;
+                reviewsList.appendChild(div);
+            });
+        }
+
+        document.getElementById('review-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const reviewText = document.getElementById('review-text').value.trim();
+            if (reviewText) {
+                reviews.push({ id: reviews.length + 1, text: reviewText });
+                document.getElementById('review-text').value = '';
+                renderReviews();
+                showMessage('Avaliação enviada com sucesso!');
+            } else {
+                showMessage('Por favor, escreva uma avaliação antes de enviar.');
+            }
+        });
+
+        // --- Iniciar o Aplicativo ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderReviews();
+            renderLivePreview();
+        });
+    </script>
+</body>
+</html>
